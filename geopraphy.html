@@ -1,0 +1,649 @@
+import tkinter as tk
+import math
+import webbrowser
+import time
+
+
+# ============================================================
+# WINDOW
+# ============================================================
+
+root = tk.Tk()
+root.title("Ukwu Kamtochukwu | Front-End Developer")
+root.geometry("1100x750")
+root.minsize(800, 600)
+root.configure(bg="#050014")
+
+
+# ============================================================
+# COLORS
+# ============================================================
+
+COLORS = [
+    "#00f7ff",
+    "#0066ff",
+    "#ff00cc",
+    "#ffe600",
+    "#00ff88",
+    "#ff7a00"
+]
+
+
+# ============================================================
+# MAIN CANVAS
+# ============================================================
+
+canvas = tk.Canvas(
+    root,
+    bg="#050014",
+    highlightthickness=0
+)
+
+canvas.pack(
+    fill="both",
+    expand=True
+)
+
+
+# ============================================================
+# HEADER
+# ============================================================
+
+header_x1 = 50
+header_y1 = 30
+header_x2 = 1050
+header_y2 = 170
+
+
+# ============================================================
+# ANIMATED HEADER BORDER
+# 4 SECOND FULL ROTATION
+# ============================================================
+
+border_angle = 0
+
+
+def hex_to_rgb(hex_color):
+
+    hex_color = hex_color.lstrip("#")
+
+    return tuple(
+        int(hex_color[i:i + 2], 16)
+        for i in (0, 2, 4)
+    )
+
+
+def rgb_to_hex(rgb):
+
+    return "#{:02x}{:02x}{:02x}".format(
+        *rgb
+    )
+
+
+def interpolate_color(c1, c2, amount):
+
+    r1, g1, b1 = hex_to_rgb(c1)
+    r2, g2, b2 = hex_to_rgb(c2)
+
+    r = int(r1 + (r2 - r1) * amount)
+    g = int(g1 + (g2 - g1) * amount)
+    b = int(b1 + (b2 - b1) * amount)
+
+    return rgb_to_hex(
+        (r, g, b)
+    )
+
+
+def gradient_color(position):
+
+    position %= len(COLORS)
+
+    index = int(position)
+
+    next_index = (
+        index + 1
+    ) % len(COLORS)
+
+    amount = position - index
+
+    return interpolate_color(
+        COLORS[index],
+        COLORS[next_index],
+        amount
+    )
+
+
+# ============================================================
+# HEADER BORDER DRAWING
+# ============================================================
+
+def draw_header_border():
+
+    global border_angle
+
+    canvas.delete(
+        "header_border"
+    )
+
+    width = header_x2 - header_x1
+    height = header_y2 - header_y1
+
+    perimeter = (
+        2 * width +
+        2 * height
+    )
+
+    segments = 100
+
+    for i in range(segments):
+
+        p1 = (
+            i / segments
+        ) * perimeter
+
+        p2 = (
+            (i + 1) / segments
+        ) * perimeter
+
+        def point_at(p):
+
+            p %= perimeter
+
+            if p < width:
+
+                return (
+                    header_x1 + p,
+                    header_y1
+                )
+
+            p -= width
+
+            if p < height:
+
+                return (
+                    header_x2,
+                    header_y1 + p
+                )
+
+            p -= height
+
+            if p < width:
+
+                return (
+                    header_x2 - p,
+                    header_y2
+                )
+
+            p -= width
+
+            return (
+                header_x1,
+                header_y2 - p
+            )
+
+        x1, y1 = point_at(p1)
+        x2, y2 = point_at(p2)
+
+        color_position = (
+            i / segments
+        ) * len(COLORS)
+
+        color_position += (
+            border_angle
+        )
+
+        color = gradient_color(
+            color_position
+        )
+
+        canvas.create_line(
+            x1,
+            y1,
+            x2,
+            y2,
+            fill=color,
+            width=4,
+            tags="header_border"
+        )
+
+    # 4 seconds = 4000 milliseconds
+    # This animation runs continuously.
+
+    border_angle += 0.012
+
+    root.after(
+        16,
+        draw_header_border
+    )
+
+
+# ============================================================
+# MOVING TITLE
+# ============================================================
+
+title_text = "MY AUTOBIOGRAPHY"
+
+title_font_size = 34
+
+
+def draw_title():
+
+    canvas.delete(
+        "title"
+    )
+
+    # Animate gradient position
+
+    current_time = time.time()
+
+    movement = (
+        current_time * 1.5
+    )
+
+    # Draw each character separately
+
+    total_width = (
+        len(title_text)
+        * 23
+    )
+
+    start_x = (
+        root.winfo_width() / 2
+        - total_width / 2
+    )
+
+    for i, character in enumerate(
+        title_text
+    ):
+
+        position = (
+            i * 0.45
+            + movement
+        )
+
+        color = gradient_color(
+            position
+        )
+
+        canvas.create_text(
+            start_x + i * 23,
+            80,
+            text=character,
+            fill=color,
+            font=(
+                "Arial",
+                title_font_size,
+                "bold"
+            ),
+            tags="title"
+        )
+
+    root.after(
+        30,
+        draw_title
+    )
+
+
+# ============================================================
+# SUBTITLE
+# ============================================================
+
+canvas.create_text(
+    550,
+    125,
+    text="Welcome to my creative digital portfolio",
+    fill="#dddded",
+    font=(
+        "Arial",
+        12
+    )
+)
+
+canvas.create_text(
+    550,
+    147,
+    text="— My name is Ukwu Kamtochukwu",
+    fill="#00f7ff",
+    font=(
+        "Arial",
+        11,
+        "italic"
+    )
+)
+
+
+# ============================================================
+# HERO SECTION
+# ============================================================
+
+def draw_hero():
+
+    canvas.create_text(
+        90,
+        225,
+        text="WELCOME TO MY BIO",
+        anchor="w",
+        fill="#00f7ff",
+        font=(
+            "Arial",
+            12,
+            "bold"
+        )
+    )
+
+    canvas.create_text(
+        90,
+        275,
+        text="Qualified",
+        anchor="w",
+        fill="white",
+        font=(
+            "Arial",
+            42,
+            "bold"
+        )
+    )
+
+    canvas.create_text(
+        90,
+        325,
+        text="Front-End",
+        anchor="w",
+        fill="#00f7ff",
+        font=(
+            "Arial",
+            42,
+            "bold"
+        )
+    )
+
+    canvas.create_text(
+        90,
+        375,
+        text="Developer",
+        anchor="w",
+        fill="#ff00cc",
+        font=(
+            "Arial",
+            42,
+            "bold"
+        )
+    )
+
+    description = (
+        "I am a creative front-end developer passionate "
+        "about building beautiful, responsive and "
+        "interactive websites."
+    )
+
+    canvas.create_text(
+        90,
+        430,
+        text=description,
+        anchor="w",
+        fill="#dddded",
+        font=(
+            "Arial",
+            12
+        ),
+        width=500
+    )
+
+
+draw_hero()
+
+
+# ============================================================
+# BUTTON CREATOR
+# ============================================================
+
+def create_button(
+    x,
+    y,
+    text,
+    command,
+    color
+):
+
+    button = tk.Button(
+        root,
+        text=text,
+        command=command,
+        bg=color,
+        fg="white",
+        activebackground="#ffffff",
+        activeforeground="#050014",
+        font=(
+            "Arial",
+            11,
+            "bold"
+        ),
+        relief="flat",
+        bd=0,
+        padx=20,
+        pady=10,
+        cursor="hand2"
+    )
+
+    canvas.create_window(
+        x,
+        y,
+        window=button
+    )
+
+    return button
+
+
+# ============================================================
+# WHATSAPP
+# ============================================================
+
+def open_whatsapp():
+
+    phone_number = "234810240810"
+
+    webbrowser.open(
+        f"https://wa.me/{phone_number}"
+    )
+
+
+# ============================================================
+# INFORMATION WINDOW
+# ============================================================
+
+def show_information(title, content):
+
+    popup = tk.Toplevel(root)
+
+    popup.title(title)
+
+    popup.geometry(
+        "650x500"
+    )
+
+    popup.configure(
+        bg="#10002f"
+    )
+
+    popup.resizable(
+        True,
+        True
+    )
+
+    title_label = tk.Label(
+        popup,
+        text=title,
+        bg="#10002f",
+        fg="#00f7ff",
+        font=(
+            "Arial",
+            26,
+            "bold"
+        )
+    )
+
+    title_label.pack(
+        pady=25
+    )
+
+    text = tk.Text(
+        popup,
+        bg="#16003b",
+        fg="white",
+        insertbackground="white",
+        relief="flat",
+        wrap="word",
+        font=(
+            "Arial",
+            12
+        ),
+        padx=25,
+        pady=20
+    )
+
+    text.insert(
+        "1.0",
+        content
+    )
+
+    text.config(
+        state="disabled"
+    )
+
+    text.pack(
+        fill="both",
+        expand=True,
+        padx=25,
+        pady=10
+    )
+
+
+# ============================================================
+# NAVIGATION
+# ============================================================
+
+biography = """I am a passionate technologist with a strong
+interest in technology and creating things with it.
+
+I enjoy learning new technologies, solving problems
+and transforming creative ideas into functional
+and attractive digital experiences.
+
+My goal is to continue improving my programming
+and web development skills while creating useful
+and interesting projects."""
+
+
+skills = """MY TECHNICAL SKILLS
+
+HTML
+███████████████████ 95%
+
+CSS
+██████████████████ 90%
+
+JavaScript
+█████████████████ 85%
+
+Responsive Web Design
+██████████████████ 90%
+
+I enjoy creating responsive interfaces,
+animations, interactive elements and
+modern user experiences."""
+
+
+qualifications = """MY QUALIFICATIONS
+
+• Front-End Development
+• HTML
+• CSS
+• JavaScript
+• Responsive Web Design
+• User Interface Design
+• Technology Training
+• Practical Web Development Projects
+
+I continuously improve my skills through
+practice, projects and learning new technologies."""
+
+
+# ============================================================
+# BUTTONS
+# ============================================================
+
+create_button(
+    200,
+    515,
+    "Biography",
+    lambda: show_information(
+        "MY BIOGRAPHY",
+        biography
+    ),
+    "#7928ca"
+)
+
+
+create_button(
+    400,
+    515,
+    "Skills",
+    lambda: show_information(
+        "MY SKILLS",
+        skills
+    ),
+    "#00a86b"
+)
+
+
+create_button(
+    600,
+    515,
+    "Qualifications",
+    lambda: show_information(
+        "MY QUALIFICATIONS",
+        qualifications
+    ),
+    "#ff6a00"
+)
+
+
+create_button(
+    800,
+    515,
+    "WhatsApp",
+    open_whatsapp,
+    "#00a86b"
+)
+
+
+# ============================================================
+# FOOTER
+# ============================================================
+
+canvas.create_text(
+    550,
+    680,
+    text="© 2026 Ukwu Kamtochukwu — My Biography Website",
+    fill="#9999aa",
+    font=(
+        "Arial",
+        10
+    )
+)
+
+
+# ============================================================
+# START ANIMATIONS
+# ============================================================
+
+draw_header_border()
+
+draw_title()
+
+
+# ============================================================
+# START APPLICATION
+# ============================================================
+
+root.mainloop()
